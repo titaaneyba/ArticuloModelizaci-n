@@ -1,0 +1,809 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+#pres{font-family:var(--font-sans);max-width:960px;margin:0 auto;padding:.5rem 1rem 1.5rem}
+#prog-wrap{height:4px;background:var(--color-border-tertiary);border-radius:2px;margin-bottom:.75rem;overflow:hidden}
+#prog-bar{height:4px;transition:width .3s ease;border-radius:2px}
+#sec-tabs{display:flex;gap:8px;margin-bottom:.75rem;flex-wrap:wrap}
+.sec-tab{padding:5px 12px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);font-size:12px;cursor:pointer;transition:all .2s;background:var(--color-background-primary);color:var(--color-text-secondary)}
+.sec-tab:hover{background:var(--color-background-secondary)}
+.sec-tab.active{color:#fff;border-color:transparent}
+#slide-area{border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);overflow:hidden;background:var(--color-background-primary);min-height:480px}
+#slide-head{padding:1rem 1.5rem .75rem;border-bottom:0.5px solid var(--color-border-tertiary)}
+#slide-body{padding:1.25rem 1.5rem}
+#bnav{display:flex;align-items:center;justify-content:space-between;margin-top:.75rem;gap:8px}
+.nav-btn{padding:7px 18px;border-radius:var(--border-radius-md);border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);cursor:pointer;font-size:13px;color:var(--color-text-primary);transition:all .15s}
+.nav-btn:hover{background:var(--color-background-secondary)}
+.nav-btn:disabled{opacity:.35;cursor:default}
+#dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:all .2s;flex-shrink:0}
+.dot.active{width:20px;border-radius:4px}
+#ctr{font-size:11px;color:var(--color-text-tertiary);text-align:center;margin-top:4px}
+.badge{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:999px;font-size:11px;font-weight:500;line-height:1.4}
+.card{background:var(--color-background-primary);border:0.5px solid var(--color-border-tertiary);border-radius:var(--border-radius-lg);padding:1rem 1.25rem;margin-bottom:.75rem}
+.card-acc{border-left-width:3px;border-left-style:solid}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:.75rem}
+.grid3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem}
+.metric-card{background:var(--color-background-secondary);border-radius:var(--border-radius-md);padding:.875rem 1rem;text-align:center}
+.m-val{font-size:22px;font-weight:500;line-height:1.2}
+.m-lbl{font-size:11px;color:var(--color-text-secondary);margin-top:3px}
+table.dt{width:100%;border-collapse:collapse;font-size:12px}
+table.dt th{border-bottom:1.5px solid var(--color-border-secondary);padding:7px 8px;text-align:left;font-weight:500;font-size:11px;color:var(--color-text-secondary)}
+table.dt td{border-bottom:0.5px solid var(--color-border-tertiary);padding:6px 8px;vertical-align:top;line-height:1.4}
+table.dt tr:last-child td{border-bottom:none}
+.sig-p{color:#A32D2D;font-weight:500}
+.sig-n{color:#3B6D11;font-weight:500}
+.sig-w{color:#854F0B;font-weight:500}
+.hl-row{background:var(--color-background-secondary)}
+.pill{display:inline-block;padding:1px 7px;border-radius:999px;font-size:10px;font-weight:500}
+.sub{font-size:13px;color:var(--color-text-secondary);margin-top:3px;line-height:1.5}
+.h3{font-size:14px;font-weight:500;margin-bottom:.5rem}
+.tiny{font-size:11px;color:var(--color-text-tertiary)}
+.sep{border-top:0.5px solid var(--color-border-tertiary);margin:.75rem 0}
+</style>
+
+<div id="pres">
+<div id="prog-wrap"><div id="prog-bar"></div></div>
+<div id="sec-tabs">
+  <span class="sec-tab" onclick="jumpSec('cover')" id="tab-cover">Portada</span>
+  <span class="sec-tab" style="background:#534AB7;color:#fff;border-color:transparent" onclick="jumpSec('nataly')" id="tab-nataly">Nataly — Contexto</span>
+  <span class="sec-tab" style="background:#0F6E56;color:#fff;border-color:transparent" onclick="jumpSec('renata')" id="tab-renata">Renata — Metodología</span>
+  <span class="sec-tab" style="background:#185FA5;color:#fff;border-color:transparent" onclick="jumpSec('gabriel')" id="tab-gabriel">Gabriel — Resultados</span>
+</div>
+<div id="slide-area">
+  <div id="slide-head"></div>
+  <div id="slide-body"></div>
+</div>
+<div id="bnav">
+  <button class="nav-btn" id="btn-prev" onclick="navigate(-1)"><i class="ti ti-arrow-left" aria-hidden="true"></i> Anterior</button>
+  <div style="flex:1;text-align:center"><div id="dots"></div><div id="ctr"></div></div>
+  <button class="nav-btn" id="btn-next" onclick="navigate(1)">Siguiente <i class="ti ti-arrow-right" aria-hidden="true"></i></button>
+</div>
+</div>
+
+<script>
+const P={
+  nataly:{name:"Nataly De La Fuente",role:"Contexto, Objetivos y Síntesis",bg:"#EEEDFE",border:"#534AB7",text:"#3C3489",bbg:"#534AB7",btxt:"#EEEDFE"},
+  renata:{name:"Renata Aneyba",role:"Marco Teórico y Metodología",bg:"#E1F5EE",border:"#0F6E56",text:"#085041",bbg:"#0F6E56",btxt:"#E1F5EE"},
+  gabriel:{name:"Gabriel Vargas",role:"Econometría y Resultados Técnicos",bg:"#E6F1FB",border:"#185FA5",text:"#0C447C",bbg:"#185FA5",btxt:"#E6F1FB"},
+  cover:{bg:"#F1EFE8",border:"#444441",text:"#2C2C2A",bbg:"#2C2C2A",btxt:"#F1EFE8"}
+};
+
+function badge(presenter){const t=P[presenter];return`<span class="badge" style="background:${t.bbg};color:${t.btxt}"><i class="ti ti-user" aria-hidden="true"></i>${t.name} — ${t.role}</span>`;}
+function accard(color,content){return`<div class="card card-acc" style="border-left-color:${color}">${content}</div>`;}
+function mcard(val,lbl,color='var(--color-text-primary)'){return`<div class="metric-card"><div class="m-val" style="color:${color}">${val}</div><div class="m-lbl">${lbl}</div></div>`;}
+
+const slides=[
+// 0 COVER
+{sec:'cover',head:()=>`<div style="text-align:center;padding:1rem 0 .5rem">${badge('cover')}</div>`,
+body:()=>`<div style="text-align:center;padding:1.5rem 2rem 2rem">
+<div style="font-size:11px;text-transform:uppercase;letter-spacing:2px;color:var(--color-text-tertiary);margin-bottom:1rem">Universidad Privada del Valle · Facultad de Ciencias Empresariales</div>
+<h1 style="font-size:22px;font-weight:500;line-height:1.35;margin-bottom:.75rem;color:var(--color-text-primary)">Determinantes Sociodemográficos, de Hábitos y Académicos del Rendimiento Estudiantil en una Carrera STEM Emergente</h1>
+<p style="font-size:15px;color:var(--color-text-secondary);margin-bottom:1.5rem">Un análisis con modelos de elección discreta, panel desbalanceado y regresión de Firth</p>
+<div style="display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:1.5rem">
+${['Nataly De La Fuente','Renata Aneyba','Gabriel Vargas'].map((n,i)=>`<div style="background:${['#EEEDFE','#E1F5EE','#E6F1FB'][i]};border:0.5px solid ${['#534AB7','#0F6E56','#185FA5'][i]};border-radius:var(--border-radius-md);padding:8px 18px;font-size:13px;font-weight:500;color:${['#3C3489','#085041','#0C447C'][i]}">${n}</div>`).join('')}
+</div>
+<div class="sep"></div>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:1rem">
+${[['757','Observaciones'],['30','Estudiantes (clusters)'],['5','Modelos estimados'],['2023','Año de fundación']].map(([v,l])=>`<div class="metric-card"><div class="m-val">${v}</div><div class="m-lbl">${l}</div></div>`).join('')}
+</div></div>`},
+
+// 1 N1 - Bolivia + LCD
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem;color:var(--color-text-primary)">Contexto: Ciencia de Datos en Bolivia y LCD</h2>`,
+body:()=>`<div class="grid2">
+<div>
+<div class="card card-acc" style="border-left-color:#534AB7">
+<div class="h3"><i class="ti ti-world" aria-hidden="true"></i> Demanda global</div>
+<p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">La economía del siglo XXI sitúa a la Ciencia de Datos e Inteligencia Artificial como disciplinas de alta demanda. <strong style="color:var(--color-text-primary)">América Latina</strong> responde con nuevos programas universitarios especializados. <span class="tiny">(World Economic Forum, 2023)</span></p>
+</div>
+<div class="card card-acc" style="border-left-color:#534AB7">
+<div class="h3"><i class="ti ti-school" aria-hidden="true"></i> LCD en Univalle</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:.5rem">
+${[['2023','Año de fundación'],['3º–7º','Semestres activos'],['0','Egresados aún'],['Sin trasp.','Sin ingresos laterales']].map(([v,l])=>`<div class="metric-card"><div class="m-val" style="font-size:16px;color:#534AB7">${v}</div><div class="m-lbl">${l}</div></div>`).join('')}
+</div>
+<p class="tiny">Primera titulación de su tipo en Bolivia. Sin traspasos por ser carrera pionera → solo semestres 3º a 7º cuentan con historial evaluable.</p>
+</div>
+</div>
+<div>
+<div class="card" style="background:#EEEDFE;border-color:#534AB7">
+<div class="h3" style="color:#3C3489"><i class="ti ti-star" aria-hidden="true"></i> Rasgo distintivo de LCD</div>
+<p style="font-size:13px;color:#3C3489;line-height:1.7;margin-bottom:.75rem">Docentes de <strong>diversas áreas</strong> de Univalle reconocen de forma consistente que los estudiantes de LCD tienden a ser <strong>los más destacados</strong> en materias compartidas con otras carreras.</p>
+<div style="background:#fff;border-radius:var(--border-radius-md);padding:.75rem;border:0.5px solid #534AB7">
+<p style="font-size:12px;color:#3C3489;font-style:italic;line-height:1.6">"Este reconocimiento cualitativo —no formalizado estadísticamente— hace más urgente el análisis cuantitativo: identificar qué factores explican la variabilidad interna del rendimiento."</p>
+</div>
+</div>
+<div class="card card-acc" style="border-left-color:#534AB7;margin-top:.75rem">
+<div class="h3"><i class="ti ti-alert-circle" aria-hidden="true"></i> El vacío de evidencia</div>
+<p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">La literatura sobre determinantes del rendimiento en programas STEM <strong>emergentes</strong> de Bolivia y América Latina es <strong>prácticamente inexistente</strong>. Sin diagnósticos previos ni series históricas de retención, el diseño de intervenciones es imposible.</p>
+</div>
+</div></div>`},
+
+// 2 N2 - Problema + Pregunta
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Pregunta de investigación</h2>`,
+body:()=>`<div class="card" style="background:#EEEDFE;border-color:#534AB7;margin-bottom:.75rem">
+<div style="font-size:14px;color:#3C3489;font-style:italic;line-height:1.7;text-align:center;padding:.25rem">
+¿Qué factores sociodemográficos, de hábitos personales y académico-institucionales <strong>determinan la probabilidad</strong> de que un estudiante de LCD incurra en bajo rendimiento, medido a través de <strong>distintos umbrales de desempeño</strong>, y con qué magnitud opera cada determinante sobre la distribución completa del logro estudiantil?
+</div></div>
+<div class="grid3">
+${[
+['P1','Bajo rendimiento relativo','¿Qué factores aumentan o reducen la prob. de nota < 70? ¿Son robustos al supuesto distribucional?','M1 y M2','#534AB7'],
+['P2','Nivel de excelencia','¿Qué determina si un estudiante es Deficiente, Regular o Sobresaliente? ¿Qué efectos descarta el corte binario?','M3 y M4','#0F6E56'],
+['P3','Reprobación clásica','¿Qué predice la reprobación oficial (nota < 51) con solo 12 eventos? ¿Cuáles son los odds ratios?','M5 (Firth)','#185FA5']
+].map(([n,t,d,m,c])=>`<div class="card card-acc" style="border-left-color:${c}">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.4rem">
+<span style="font-size:20px;font-weight:500;color:${c}">${n}</span>
+<span class="pill" style="background:${c}22;color:${c}">${m}</span>
+</div>
+<div class="h3" style="color:${c}">${t}</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">${d}</p>
+</div>`).join('')}
+</div>`},
+
+// 3 N3 - 3 desafíos metodológicos
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Tres desafíos metodológicos del estudio</h2>`,
+body:()=>`<div style="margin-bottom:.75rem"><p style="font-size:13px;color:var(--color-text-secondary)">Analizar el rendimiento académico en este contexto presenta problemas que la regresión lineal simple no puede resolver:</p></div>
+${[
+['ti-divide','Desafío 1 — Los umbrales importan','Modelar la nota como variable continua (OLS) ignora las discontinuidades institucionales. Obtener un 71 o un 84 es "aprobado" en OLS, pero son situaciones cualitativamente distintas. Los modelos de elección discreta capturan estas fronteras.','#534AB7'],
+['ti-users','Desafío 2 — Estructura de panel (dependencia intracluster)','Un mismo estudiante generó entre 12 y 41 observaciones. Las materias del mismo estudiante no son independientes — comparten su talento, disciplina y circunstancias. Ignorarlo subestimaría los errores estándar hasta un factor de ×2.80. Se requieren SE clusterizados.','#0F6E56'],
+['ti-alert-triangle','Desafío 3 — Eventos raros (reprobación clásica)','Solo 12 de 757 observaciones tienen nota < 51 (1.59%). Los estimadores estándar (Logit/Probit) producen estimadores sesgados por separación perfecta. El método de Firth corrige este sesgo mediante penalización de la verosimilitud.','#185FA5']
+].map(([ico,t,d,c])=>`<div class="card card-acc" style="border-left-color:${c}">
+<div style="display:flex;gap:12px;align-items:flex-start">
+<i class="ti ${ico}" style="font-size:22px;color:${c};flex-shrink:0;margin-top:2px" aria-hidden="true"></i>
+<div><div class="h3" style="color:${c}">${t}</div><p style="font-size:13px;color:var(--color-text-secondary);line-height:1.6">${d}</p></div>
+</div></div>`).join('')}`},
+
+// 4 N4 - Objetivos
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Objetivos del estudio</h2>`,
+body:()=>`<div class="card" style="background:#EEEDFE;border-color:#534AB7;margin-bottom:.75rem">
+<div class="h3" style="color:#3C3489"><i class="ti ti-target" aria-hidden="true"></i> Objetivo general</div>
+<p style="font-size:14px;color:#3C3489;line-height:1.6">Determinar los factores sociodemográficos, de hábitos y académico-institucionales que inciden significativamente en el rendimiento estudiantil de LCD, empleando modelos de elección discreta con errores estándar clusterizados.</p>
+</div>
+<div class="h3" style="margin-bottom:.5rem"><i class="ti ti-list" aria-hidden="true"></i> Objetivos específicos</div>
+<div class="grid2">
+${[
+['i','Estimar AME sobre P(nota < 70)','Bajo supuestos distribucionales logístico (Logit) y normal (Probit) — para verificar robustez.','#534AB7'],
+['ii','Modelar el rendimiento ordinal','Tres categorías (Deficiente / Regular / Sobresaliente) para capturar efectos sobre la excelencia que el corte binario descarta.','#534AB7'],
+['iii','Cuantificar determinantes del fracaso extremo','Reprobación clásica (nota < 51) mediante Regresión de Firth, el único estimador válido para n=12 eventos.','#534AB7'],
+['iv','Validar robustez y ajuste','Batería completa de pruebas de especificación: ICC, VIF, Hosmer-Lemeshow, Brant-Wald, Wald conjunto.','#534AB7']
+].map(([n,t,d,c])=>`<div class="card card-acc" style="border-left-color:${c}">
+<span style="font-size:11px;color:${c};font-style:italic">${n}.</span>
+<div class="h3" style="margin-top:2px">${t}</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">${d}</p>
+</div>`).join('')}
+</div>`},
+
+// 5 N5 - Síntesis hallazgos
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Síntesis de hallazgos — cuatro proposiciones</h2>`,
+body:()=>`<div class="grid2">
+${[
+['(1)','Los hábitos conductuales son los determinantes proximales','Asistencia, horas de sueño y redes sociales tienen mayor magnitud que edad, capital educativo del hogar o semestre cursado.','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem"><span class="pill" style="background:#EEEDFE;color:#3C3489">Asist. −12.1 pp***</span><span class="pill" style="background:#EEEDFE;color:#3C3489">Sueño −9.4 pp**</span><span class="pill" style="background:#FCEBEB;color:#A32D2D">Redes +7.4 pp*</span></div>','#534AB7'],
+['(2)','Apoyo institucional diferenciado: mayor efecto de transición','La beca reduce 15.5 pp el riesgo de bajo rendimiento Y eleva 23.9 pp la prob. de sobresaliente — el mayor efecto de transición estimado.','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem"><span class="pill" style="background:#EEEDFE;color:#3C3489">Binario: −15.5 pp**</span><span class="pill" style="background:#EAF3DE;color:#27500A">Ordenado: +23.9 pp***</span></div>','#0F6E56'],
+['(3)','Género femenino: factor protector de primera magnitud','Las mujeres tienen 23.6 pp menos de riesgo de bajo rendimiento y 21.6 pp más de prob. de sobresaliente — reforzando el perfil de alto rendimiento que distingue a LCD.','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem"><span class="pill" style="background:#EEEDFE;color:#3C3489">AME = −23.6 pp***</span><span class="pill" style="background:#EEEDFE;color:#3C3489">OR = 0.215</span></div>','#534AB7'],
+['(4)','Trabajo remunerado: protege contra el fracaso extremo','Nulo efecto en modelos binarios. Pero en Firth: trabajar reduce los odds de reprobar (<51) en 83.3% — sesgo de supervivencia positivo.','<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:.5rem"><span class="pill" style="background:#EAF3DE;color:#27500A">OR = 0.167***</span><span class="pill" style="background:#F1EFE8;color:#444441">AME binario: ns</span></div>','#185FA5']
+].map(([n,t,d,pills,c])=>`<div class="card card-acc" style="border-left-color:${c}">
+<span style="font-size:18px;font-weight:500;color:${c}">${n}</span>
+<div class="h3" style="margin-top:3px;color:${c}">${t}</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;margin-top:4px">${d}</p>${pills}
+</div>`).join('')}
+</div>`},
+
+// 6 N6 - Recomendaciones
+{sec:'nataly',head:()=>`${badge('nataly')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Recomendaciones de política institucional</h2>`,
+body:()=>`<div style="display:flex;flex-direction:column;gap:.6rem">
+${[
+['ti-bell','1. Sistema de alerta temprana por asistencia','Protocolo automático de alertas al cuerpo docente cuando un estudiante cae por debajo del 75% de asistencia.','AME = −12.1 pp/nivel · AME Sob = +14.6 pp/nivel','Mayor retorno por unidad de costo de implementación.','#534AB7'],
+['ti-award','2. Ampliar cobertura de becas diferenciadas','Expandir becas de excelencia, sociales y ayudantía.','Transición hacia excelencia: +23.9 pp***','Mayor retorno esperado sobre rendimiento de cualquier intervención.','#0F6E56'],
+['ti-moon','3. Programa de bienestar estudiantil — higiene del sueño','Talleres de gestión del sueño integrados en la inducción semestral.','Efecto estimado: −9.4 pp/nivel**','Mejora tangible a costo marginal.','#185FA5'],
+['ti-brand-instagram','4. Campañas sobre uso de redes sociales','Intervenciones de alfabetización digital para estudiantes con consumo superior a 5 h/día.','Único factor de riesgo modificable','+7.4 pp/nivel* · OR = 1.618','#BA7517'],
+['ti-user-plus','5. Estrategia activa de reclutamiento femenino','Las mujeres tienen mejor rendimiento y están subrepresentadas en STEM.','AME = −23.6 pp en bajo rendimiento','Doble dividendo: equidad + rendimiento promedio.','#993556']
+].map(([ico,t,d,e1,e2,c])=>`<div class="card card-acc" style="border-left-color:${c};padding:.75rem 1rem">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<i class="ti ${ico}" style="font-size:20px;color:${c};flex-shrink:0;margin-top:1px" aria-hidden="true"></i>
+<div style="flex:1">
+<div style="font-weight:500;font-size:13px;color:${c}">${t}</div>
+<p style="font-size:12px;color:var(--color-text-secondary);margin-top:2px;line-height:1.4">${d}</p>
+</div>
+<div style="text-align:right;flex-shrink:0">
+<div style="font-size:11px;color:${c};font-weight:500">${e1}</div>
+<div class="tiny">${e2}</div>
+</div>
+</div></div>`).join('')}
+</div>`},
+
+// 7 R1 - Marco Teórico
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Marco Teórico — función de producción educativa</h2>`,
+body:()=>`<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:.75rem">El estudio se fundamenta en la <strong style="color:var(--color-text-primary)">función de producción educativa</strong> (Hanushek, 1979): el logro estudiantil como resultado de insumos del individuo, el hogar y la institución. Las hipótesis derivan de cuatro cuerpos teóricos:</p>
+<div class="grid2">
+${[
+['ti-briefcase','Restricciones de tiempo','Capital Humano (Becker, 1964) predice que trabajar compite con el estudio. Pero el sesgo de madurez (Warren et al., 2002) puede invertir el signo: los estudiantes que trabajan y permanecen exhiben mayor disciplina por selección.','trabaja','ambiguo (#534AB7)'],
+['ti-device-mobile','Economía de la atención','Redes sociales maximizan exposición mediante estimulación dopaminérgica (Haynes, 2018) → deterioran concentración y memoria (Junco & Cotten, 2012). El sueño consolida la memoria declarativa (Walker, 2017; Stickgold, 2005).','horas_redes_ord · horas_sueno_ord','(+) y (−) respectivamente'],
+['ti-heart','Motivación y asistencia','La Teoría de la Autodeterminación (Ryan & Deci, 2000): motivación intrínseca = predictor psicológico más robusto de persistencia. La asistencia accede al conocimiento tácito del docente (Romer, 1993) — predictor clave en América Latina (Aparicio et al., 2021).','motivacion_ord · asistencia_ord','(−) para ambas'],
+['ti-home','Capital hogar + becas','Capital educativo del hogar: transmisión intergeneracional de disposiciones (Bourdieu, 1986). Las becas diferenciadas reducen restricción de liquidez Y crean contrato implícito de rendimiento mínimo (Dynarski, 2008). Nota: excluye la beca del 40% de matrícula.','educ_jefe · beca','(−) para ambas']
+].map(([ico,t,d,vars,sig])=>`<div class="card card-acc" style="border-left-color:#0F6E56">
+<div style="display:flex;align-items:center;gap:8px;margin-bottom:.4rem">
+<i class="ti ${ico}" style="font-size:18px;color:#0F6E56" aria-hidden="true"></i>
+<span class="h3" style="color:#0F6E56;margin:0">${t}</span>
+</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:.4rem">${d}</p>
+<div style="font-size:11px;color:#085041"><strong>Variables:</strong> ${vars}</div>
+<div style="font-size:11px;color:#085041"><strong>Signo esperado:</strong> ${sig}</div>
+</div>`).join('')}
+</div>`},
+
+// 8 R2 - Diseño y muestra
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Diseño, población y muestra</h2>`,
+body:()=>`<div class="grid2">
+<div>
+<div class="card card-acc" style="border-left-color:#0F6E56">
+<div class="h3"><i class="ti ti-layout-grid" aria-hidden="true"></i> Estructura del panel</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.5rem 0">
+${[['N = 757','Observaciones (materias)'],['G = 30','Estudiantes (clústeres)'],['12 – 41','Materias por estudiante'],['25.2','Media materias/estudiante'],['ICC = 0.284','Correlación intracluster'],['Deff = 7.85','Factor de diseño']].map(([v,l])=>`<div class="metric-card"><div class="m-val" style="font-size:15px;color:#0F6E56">${v}</div><div class="m-lbl">${l}</div></div>`).join('')}
+</div>
+<p class="tiny"><strong>Unidad de análisis:</strong> la materia cursada (no el estudiante). Esto multiplica las observaciones sin ampliar la muestra de individuos.</p>
+</div>
+<div class="card card-acc" style="border-left-color:#0F6E56;margin-top:.75rem">
+<div class="h3"><i class="ti ti-tool" aria-hidden="true"></i> Instrumento</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">Formulario web → genera <strong>.xlsx</strong> automáticamente (sin transcripción). Equipo encuestador presente verificando notas con expediente. Ítems Likert 5 puntos para hábitos + dicotómicos para condición laboral y social.</p>
+</div>
+</div>
+<div>
+<div class="card" style="background:#E1F5EE;border-color:#0F6E56">
+<div class="h3" style="color:#085041"><i class="ti ti-users-group" aria-hidden="true"></i> Exclusiones justificadas</div>
+<div style="margin:.5rem 0">
+${[
+['<i class="ti ti-x" style="color:#A32D2D"></i> 1º y 2º semestre','Sin historial de notas suficiente para construir el panel de materias.'],
+['<i class="ti ti-x" style="color:#A32D2D"></i> Sin traspasos laterales','LCD no admite ingresos de otras carreras por ser pionera → no existen estudiantes avanzados transferidos.'],
+['<i class="ti ti-check" style="color:#0F6E56"></i> Semestres 3º a 7º','Contienen el 100% de la matrícula con historial evaluable.']
+].map(([t,d])=>`<div style="display:flex;gap:8px;align-items:flex-start;border-top:0.5px solid #9FE1CB;padding:.5rem 0;font-size:12px">
+<span style="flex-shrink:0">${t}</span><span style="color:#085041;line-height:1.5">${d}</span></div>`).join('')}
+</div>
+</div>
+<div class="card card-acc" style="border-left-color:#0F6E56;margin-top:.75rem">
+<div class="h3"><i class="ti ti-info-circle" aria-hidden="true"></i> Validez del tamaño G=30</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">Cameron et al. (2008): G=30 satisface los requisitos mínimos para inferencia asintótica con SE agrupados. Está en el límite inferior — discutido en Limitaciones.</p>
+</div>
+</div></div>`},
+
+// 9 R3 - EDA + Descriptivas
+{sec:'renata', head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Análisis exploratorio y estadísticas descriptivas</h2>`,
+ body:()=>`
+<div class="grid2" style="margin-bottom:.75rem">
+${[['79.12','Media nota final'],['14.83','Desviación estándar'],['25.5%','Tasa de bajo rendimiento (nota < 70)'],['1.59%','Tasa reprobación clásica (< 51)']].map(([v,l])=>mcard(v,l,'#0F6E56')).join('')}
+</div>
+
+<!-- IMAGEN AED -->
+<div style="margin: 1rem 0 1.25rem 0; text-align: center; background: var(--color-background-secondary); padding: 0.75rem; border-radius: var(--border-radius-lg);">
+  <img src="assets/AED.png" alt="Análisis Exploratorio de Datos - Distribución de calificaciones y variables clave" 
+       style="max-width: 100%; height: auto; border-radius: 8px; 
+              border: 0.5px solid var(--color-border-tertiary);
+              box-shadow: 0 1px 4px rgba(0,0,0,0.08);">
+  <p class="tiny" style="margin-top: 0.5rem; color: var(--color-text-secondary);">
+    Figura 1: Análisis Exploratorio de Datos (AED) – Histograma de notas, umbrales y principales estadísticos descriptivos.
+  </p>
+</div>
+
+<table class="dt">
+<thead><tr><th>Variable</th><th>Tipo</th><th>Media/Prop.</th><th>DE</th><th>Mín</th><th>Máx</th><th>Signo esp.</th></tr></thead>
+<tbody>
+${[
+['Asistencia','Ord. 1–5','3.82','1.18','1','5','(−)'],
+['H. redes sociales','Ord. 1–4','2.31','0.95','1','4','(+)'],
+['H. de sueño','Ord. 1–4','2.54','0.83','1','4','(−)'],
+['Trabaja','Binaria','0.41','0.49','0','1','ambiguo'],
+['Motivación','Ord. 1–5','3.61','1.07','1','5','(−)'],
+['Satisfacción docente','Ord. 1–5','3.54','1.02','1','5','(−)'],
+['Beca diferenciada','Binaria','0.29','0.45','0','1','(−)'],
+['Género (mujer)','Binaria','0.37','0.48','0','1','(−)'],
+['Edad','Continua','21.4','2.31','17','32','(−)'],
+['Años estudio jefe','Continua','14.2','3.84','6','22','(−)'],
+['Semestre (3–7)','Ordinal','4.21','1.33','3','7','(−)']
+].map(([v,t,m,d,mn,mx,s],i)=>`<tr class="${i%2===0?'hl-row':''}"><td><strong>${v}</strong></td><td class="tiny">${t}</td><td style="font-weight:500">${m}</td><td>${d}</td><td>${mn}</td><td>${mx}</td><td><span class="pill" style="background:${s==='(+)'?'#FCEBEB':'#E1F5EE'};color:${s==='(+)'?'#A32D2D':'#085041'};background:${s==='ambiguo'?'#F1EFE8':'#'+(s==='(+)'?'FCEBEB':'E1F5EE')};color:${s==='ambiguo'?'#5F5E5A':'#'+(s==='(+)'?'A32D2D':'085041')}">${s}</span></td></tr>`).join('')}
+</tbody>
+</table>
+<p class="tiny" style="margin-top:.5rem">Nota: La beca excluye la beca de matrícula anticipada del 40% (accesible a casi todos los estudiantes); capta solo becas diferenciadas adicionales (excelencia, social, ayudantía, etc.).</p>
+`},
+// 11 R5 - Variables independientes
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Variables independientes — cuatro bloques teóricos</h2>`,
+body:()=>`<div class="grid2">
+${[
+['I','Hábitos y tiempo','#0F6E56',[
+['asistencia_ord (1–5)','Insumo conductual más directo (Hanushek, 1979; Aparicio, 2021)'],
+['horas_redes_ord (1–4)','Teoría del desplazamiento de tiempo (Junco & Cotten, 2012)'],
+['horas_sueno_ord (1–4)','Neurociencia del aprendizaje (Walker, 2017)'],
+['trabaja','Conflicto de roles / sesgo de madurez (Warren, 2002)'],
+['actividad_extra','Hipótesis dual: competencia vs. capital social']
+]],
+['II','Motivación e institucional','#0F6E56',[
+['motivacion_ord (1–5)','Teoría de la Autodeterminación (Ryan & Deci, 2000)'],
+['satisfaccion_ord (1–5)','Calidad insumo pedagógico (Pascarella & Terenzini, 2005)'],
+['beca','Doble mecanismo: liquidez + señal de mérito (Dynarski, 2008)']
+]],
+['III','Sociodemográfico','#0F6E56',[
+['genero_mujer','Ventaja femenina documentada LATAM (CEPAL, 2023)'],
+['Edad','Control de madurez vital'],
+['Años estudio jefe','Proxy capital cultural hogar (Bourdieu, 1986)'],
+['semestre_num','Dificultad creciente + selección de supervivencia']
+]],
+['IV','Variables de rol','#0F6E56',[
+['pareja','Conflicto de roles emocionales'],
+['primera_carrera','Proxy motivación vocacional deliberada']
+]]
+].map(([n,t,c,vars])=>`<div class="card card-acc" style="border-left-color:${c}">
+<div style="margin-bottom:.4rem"><span class="pill" style="background:${c};color:#E1F5EE">Bloque ${n}</span><span style="font-size:13px;font-weight:500;margin-left:6px;color:#085041">${t}</span></div>
+${vars.map(([v,d])=>`<div style="border-top:0.5px solid #9FE1CB;padding:.35rem 0;display:flex;gap:6px">
+<code style="font-size:10px;color:#0F6E56;flex-shrink:0;padding:1px 5px;background:#E1F5EE;border-radius:3px;white-space:nowrap">${v}</code>
+<span style="font-size:11px;color:var(--color-text-secondary);line-height:1.4">${d}</span>
+</div>`).join('')}
+</div>`).join('')}
+</div>
+<div class="card card-acc" style="border-left-color:#A32D2D;margin-top:.75rem">
+<div class="h3"><i class="ti ti-ban" aria-hidden="true" style="color:#A32D2D"></i> Variable excluida: tipo de colegio</div>
+<div style="display:flex;gap:12px;flex-wrap:wrap">
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.55;flex:1">Categoría "convenio" = 1 solo estudiante (41 obs., nota media 91.3, cero eventos bajo70). "Fiscal" = 2 estudiantes. Tres razones de exclusión: (i) confusión individual irresolvible, (ii) grados de libertad insuficientes, (iii) separación perfecta en modelos binarios. Se requieren ≥10 estudiantes por categoría para estimar este efecto.</p>
+</div>
+</div>`},
+
+// 12 R6 - Hipótesis especificación
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Hipótesis de especificación — formulación y criterio</h2>`,
+body:()=>`<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:.5rem">Validan los supuestos del modelo antes de cualquier interpretación sustantiva. <strong>Los resultados y decisiones se reportan en Sección V (Gabriel).</strong></p>
+<table class="dt">
+<tr><th>Cód.</th><th>H₀ / H₁</th><th>Prueba</th><th>Criterio</th></tr>
+${[
+['H-E1','H₀: ICC=0 (independencia) · H₁: dependencia intracluster','Test F (ANOVA entre estudiantes)','Rechazar si p < 0.05 → VCE sandwich obligatoria'],
+['H-E2','H₀: VIF < 5 (sin multicolinealidad) · H₁: ≥1 variable con VIF ≥ 5','VIF para cada regresor','No rechazar si VIFmax < 5'],
+['H-E3','H₀: Logit binario bien calibrado · H₁: miscalibración sistemática','Hosmer-Lemeshow χ²(8)','No rechazar si p > 0.05'],
+['H-E4','H₀: Logit ≡ Probit binario · H₁: una domina a la otra','|ΔAIC| entre M1 y M2','No rechazar si |ΔAIC| < 2'],
+['H-E6','H₀: β=0 (sin poder explicativo) · H₁: ≥1 regresor con poder','Test de Wald conjunto clusterizado χ²(14)','Rechazar si p < 0.05'],
+['H-E7','H₀: Logit Ord. ≡ Probit Ord. en AME · H₁: diferencia sustantiva','|ΔAMEmax| entre M3 y M4','No rechazar si |ΔAMEmax| < 0.01'],
+['H-E8','H₀: β invariante entre umbrales (proporcionalidad odds) · H₁: difieren','Brant-Wald equivalente χ²(14)','No rechazar si p > 0.05 global (viol. individuales aceptables)']
+].map(([c,h,p,cr],i)=>`<tr class="${i%2===0?'hl-row':''}">
+<td><strong style="color:#0F6E56">${c}</strong></td>
+<td style="font-size:11px;line-height:1.4">${h}</td>
+<td style="font-size:11px;color:var(--color-text-secondary)">${p}</td>
+<td style="font-size:11px">${cr}</td>
+</tr>`).join('')}
+</table>`},
+
+// 13 R7 - Hipótesis sustantivas
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Hipótesis sustantivas — formulación y justificación</h2>`,
+body:()=>`<p style="font-size:12px;color:var(--color-text-secondary);margin-bottom:.5rem">Traducen las proposiciones del marco teórico en términos verificables. Contrastadas con test Wald individual sobre AME del Logit (M1), α=0.05. <strong>Resultados en Sección V.</strong></p>
+<table class="dt">
+<tr><th>Cód.</th><th>Variable</th><th>H₀ / H₁</th><th>Signo esp.</th><th>Justificación</th></tr>
+${[
+['H-S1','asistencia_ord','No afecta / Reduce','(−)','Fn. producción educativa; Aparicio, 2021'],
+['H-S2','motivacion_ord','No afecta / Reduce','(−)','Teoría autodeterminación; Ryan & Deci, 2000'],
+['H-S3','satisfaccion_ord','No afecta / Reduce','(−)','Calidad pedagógica percibida; Pascarella, 2005'],
+['H-S4','horas_redes_ord','No afecta / Aumenta','(+)','Desplazamiento de tiempo; Junco, 2012'],
+['H-S5','horas_sueno_ord','No afecta / Reduce','(−)','Consolidación mnémica; Walker, 2017'],
+['H-S6','trabaja','No afecta / Efecto dual','Ambiguo','Costo oportunidad vs sesgo madurez; Warren, 2002'],
+['H-S7','beca','No afecta / Reduce','(−)','Liquidez + contrato mérito; Dynarski, 2008'],
+['H-S8','pareja','No afecta / Aumenta','(+)','Conflicto de roles emocionales'],
+['H-S9','actividad_extra','No afecta / Dual','Ambiguo','Competencia tiempo vs capital social'],
+['H-S10','primera_carrera','No afecta / Reduce','(−)','Proxy motivación vocacional'],
+['H-S11','genero_mujer','No afecta / Reduce','(−)','Ventaja femenina LATAM; CEPAL, 2023'],
+['H-S12','Edad','No afecta / Reduce','(−)','Control de madurez vital'],
+['H-S13','Años estudio jefe','No afecta / Reduce','(−)','Capital cultural hogar; Bourdieu, 1986'],
+['H-S14','semestre_num','No afecta / Reduce','(−)','Selección supervivencia curricular']
+].map(([c,v,h,s,j],i)=>`<tr class="${i%2===0?'hl-row':''}">
+<td><strong style="color:#0F6E56;font-size:11px">${c}</strong></td>
+<td><code style="font-size:10px;color:#0F6E56">${v}</code></td>
+<td style="font-size:11px;color:var(--color-text-secondary);line-height:1.4">${h}</td>
+<td><span class="pill" style="background:${s==='(+)'?'#FCEBEB':s==='Ambiguo'?'#F1EFE8':'#E1F5EE'};color:${s==='(+)'?'#A32D2D':s==='Ambiguo'?'#5F5E5A':'#085041'}">${s}</span></td>
+<td style="font-size:10px;color:var(--color-text-tertiary)">${j}</td>
+</tr>`).join('')}
+</table>`},
+
+// 14 R8 - Arquitectura 5 modelos
+{sec:'renata',head:()=>`${badge('renata')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Arquitectura de cinco modelos — robustez en capas</h2>`,
+body:()=>`<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:.75rem">Los modelos no son <strong>alternativos</strong> sino <strong>complementarios</strong>: cada capa responde una pregunta distinta y prueba un supuesto diferente.</p>
+<div style="display:flex;flex-direction:column;gap:.6rem">
+${[
+['Capa 1','Robustez distribucional binaria','M1 vs. M2','¿Los resultados dependen del supuesto de cola de la distribución de errores?','Logit y Probit estiman la misma pregunta con supuestos distintos. Si AME coinciden (aquí: |ΔAMEmax| = 0.013) → hallazgos robustos. M1 y M2 son evidencia conjunta.','#534AB7'],
+['Capa 2','Captura de varianza ordinal','M3 y M4 vs. M1–M2','¿Qué efectos sobre la excelencia descarta el corte binario?','El modelo ordenado responde: ¿qué determina ser Sobresaliente? Ejemplo: beca tiene AME binario −15.5 pp Y AME ordenado +23.9 pp en Sobresaliente — dos hallazgos irreducibles.','#0F6E56'],
+['Capa 3','Robustez distribucional ordenada','M3 vs. M4','¿Son robustos los efectos sobre excelencia al supuesto distribucional?','Misma lógica que Capa 1 en espacio ordinal. |ΔAMEmax| = 0.006 < 0.01 → robustez confirmada.','#0F6E56'],
+['Capa 4','Evento raro con corrección de sesgo','Solo M5','¿Qué determina la reprobación clásica (nota < 51)?','M5 tiene una VD diferente. Logit/Probit estándar producirían estimadores sesgados por separación perfecta (n=12 eventos). Firth es el ÚNICO método válido aquí — no es una alternativa, es una necesidad.','#185FA5']
+].map(([n,t,m,preg,d,c])=>`<div class="card card-acc" style="border-left-color:${c};padding:.75rem 1rem">
+<div style="display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:.4rem;margin-bottom:.35rem">
+<div><span style="font-size:13px;font-weight:500;color:${c}">${n}: ${t}</span></div>
+<span class="pill" style="background:${c}22;color:${c}">${m}</span>
+</div>
+<p style="font-size:11px;color:var(--color-text-tertiary);font-style:italic;margin-bottom:.3rem">Pregunta: ${preg}</p>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">${d}</p>
+</div>`).join('')}
+</div>`},
+
+// 15 G1 - VCE + ICC
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Errores estándar clusterizados — VCE sandwich</h2>`,
+body:()=>`<div class="grid2">
+<div>
+<div class="card" style="background:#E6F1FB;border-color:#185FA5;margin-bottom:.75rem">
+<div class="h3" style="color:#0C447C"><i class="ti ti-test-pipe" aria-hidden="true"></i> Resultado H-E1 — ICC</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:.5rem 0">
+${[['ICC = 0.284','Correlación intracluster'],['F(29,727) = 10.97','Estadístico F'],['p < 0.001','Rechazar H₀'],['Deff = 7.85','Factor de diseño'],['×2.80','SE ordinarios sub-estimados']].map(([v,l])=>`<div class="metric-card"><div class="m-val" style="font-size:14px;color:#185FA5">${v}</div><div class="m-lbl">${l}</div></div>`).join('')}
+</div>
+<p class="tiny">El 28.4% de la varianza total de bajo70 es atribuible a diferencias entre estudiantes. Sin corrección, la inferencia es inválida.</p>
+</div>
+<div class="card card-acc" style="border-left-color:#185FA5">
+<div class="h3"><i class="ti ti-math-function" aria-hidden="true"></i> Fórmula VCE sandwich</div>
+<div style="font-family:var(--font-mono);font-size:11px;background:var(--color-background-secondary);padding:.75rem;border-radius:var(--border-radius-md);line-height:1.8;color:var(--color-text-primary)">
+V̂_cl = [G/(G-1)] · [(N-1)/(N-k)] · B̂⁻¹(Σ sₘsₘᵀ)B̂⁻¹
+</div>
+<div style="margin-top:.5rem;font-size:11px;color:var(--color-text-secondary);line-height:1.6">
+<strong>B̂</strong>: segunda derivada empírica de la log-verosimilitud (el "pan")<br>
+<strong>sₘ</strong>: score acumulado del clúster g = X'ᵍ û_g<br>
+<strong>G/G-1 · N-1/N-k</strong>: corrección de muestra finita (G=30, N=757, k=15)
+</div>
+</div>
+</div>
+<div>
+<div class="card card-acc" style="border-left-color:#185FA5">
+<div class="h3"><i class="ti ti-info-circle" aria-hidden="true"></i> ¿Por qué es crítico?</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:.5rem">Sin clusterizar: Deff = 7.85 implica que los SE ordinarios subestimarían la varianza por factor √7.85 ≈ <strong style="color:#A32D2D">×2.80</strong>. Esto inflaría artificialmente los estadísticos z, produciendo falsos positivos masivos.</p>
+<div style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">
+<strong>Ejemplo concreto:</strong> si el SE ordinario de un coeficiente es 0.040, el SE clusterizado sería ≈ 0.112. Un test que parecería z = 3.0 (***) con SE ordinario sería z = 1.07 (ns) con SE clusterizado.
+</div>
+</div>
+<div class="card card-acc" style="border-left-color:#185FA5;margin-top:.75rem">
+<div class="h3"><i class="ti ti-check" aria-hidden="true"></i> Aplicación</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">La VCE clusterizada se aplica a <strong>todos los modelos</strong> (M1 a M5). Los SE de los AME se calculan adicionalmente por el método delta analítico, propagando la incertidumbre de los parámetros hasta los efectos marginales.</p>
+</div>
+</div>
+</div>`},
+
+// 16 G2 - Especificación econométrica — modelos binarios, ordenados y Firth
+{sec:'gabriel', head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Especificación econométrica — modelos binarios, ordenados y Firth</h2>`,
+ body: () => `
+<!-- TRES TARJETAS PRINCIPALES -->
+<div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:.75rem">
+  <div class="card card-acc" style="border-left-color:#185FA5">
+    <div class="h3" style="color:#0C447C"><i class="ti ti-binary"></i> Logit y Probit binario</div>
+    <p style="font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:.5rem">VD: P(bajo70=1). Logit usa función logística; Probit usa Φ(·) normal acumulada. Los coeficientes no son comparables entre sí → se reportan <strong>AME</strong>:</p>
+    <div style="font-family:var(--font-mono);font-size:10px;background:var(--color-background-secondary);padding:.6rem;border-radius:var(--border-radius-md);line-height:1.7">
+      AME_j = (1/N)Σᵢ ∂P(Y=1|xᵢ)/∂xᵢⱼ
+    </div>
+    <p class="tiny" style="margin-top:.4rem">SE por método delta analítico con VCE clusterizada. Diferencia máxima Logit–Probit: |ΔAME|max = 0.013.</p>
+  </div>
+  <div class="card card-acc" style="border-left-color:#185FA5">
+    <div class="h3" style="color:#0C447C"><i class="ti ti-sort-ascending"></i> Logit y Probit Ordenado</div>
+    <p style="font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:.5rem">VD: nota_cat3 (1/2/3). Variable latente continua Y* con dos umbrales κ₁&lt;κ₂:</p>
+    <div style="font-family:var(--font-mono);font-size:10px;background:var(--color-background-secondary);padding:.6rem;border-radius:var(--border-radius-md);line-height:1.7">
+      Y* = xᵢₜ'β + εᵢₜ<br>Yᵢₜ = j ⟺ κⱼ₋₁ &lt; Y* ≤ κⱼ
+    </div>
+    <p class="tiny" style="margin-top:.4rem">AME por diferencias finitas centrales (ε=10⁻⁴) + delta method numérico (Jacob. con paso εg=10⁻⁵) — igual que Stata margins y R marginaleffects.</p>
+  </div>
+  <div class="card card-acc" style="border-left-color:#185FA5">
+    <div class="h3" style="color:#0C447C"><i class="ti ti-zoom-exclamation"></i> Regresión de Firth</div>
+    <p style="font-size:11px;color:var(--color-text-secondary);line-height:1.5;margin-bottom:.5rem">EPV = 4.0 (12 eventos / 3 vars). Maximiza log-verosimilitud penalizada:</p>
+    <div style="font-family:var(--font-mono);font-size:10px;background:var(--color-background-secondary);padding:.6rem;border-radius:var(--border-radius-md);line-height:1.7">
+      ℓ*(β) = ℓ(β) + ½ log det[I(β)]
+    </div>
+    <p class="tiny" style="margin-top:.4rem">Corrección de sesgo O(n⁻¹) (Heinze & Schemper, 2002). Solo 3 regresores: asistencia_ord, motivacion_ord, trabaja. Convergencia: ‖∇‖ = 2.96×10⁻⁶.</p>
+  </div>
+</div>
+
+<!-- FILA CON DOS IMÁGENES LADO A LADO: FIGURA 2 (FOREST PLOT) Y FIGURA 5 (EFECTOS CATEGÓRICOS) -->
+<div style="display: flex; flex-wrap: wrap; gap: 1rem; justify-content: center; margin: 1rem 0;">
+  <!-- Figura 2 -->
+  <div style="flex: 1; min-width: 250px; max-width: 48%; background: var(--color-background-secondary); padding: 0.5rem; border-radius: var(--border-radius-lg); text-align: center;">
+    <img src="assets/forestplot.png" alt="Forest Plot de AME" 
+         style="max-width: 100%; height: auto; max-height: 280px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary);">
+    <p class="tiny" style="margin-top: 0.3rem; color: var(--color-text-secondary);">
+      Figura 2: Forest Plot de AME — Modelos 1 y 2. Círculos azules: Logit (M1); triángulos verdes: Probit (M2). Barras: IC 95% clusterizados. Superposición confirma robustez distribucional. ∗∗∗p&lt;0,01, ∗∗p&lt;0,05, ∗p&lt;0,10.
+    </p>
+  </div>
+  <!-- Figura 5 -->
+  <div style="flex: 1; min-width: 250px; max-width: 48%; background: var(--color-background-secondary); padding: 0.5rem; border-radius: var(--border-radius-lg); text-align: center;">
+    <img src="assets/efectoscategoricos.png" alt="Efectos categóricos Logit Ordenado M3" 
+         style="max-width: 100%; height: auto; max-height: 280px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary);">
+    <p class="tiny" style="margin-top: 0.3rem; color: var(--color-text-secondary);">
+      Figura 5: Efectos categóricos del Logit Ordenado (M3). Diamantes rojos: Deficiente; círculos naranjas: Regular; cuadrados verdes: Sobresaliente. Barras: IC 95% clusterizados. Solo variables con AME significativo a α=0,10.
+    </p>
+  </div>
+</div>
+<!-- Figura 6 -->
+  <div style="flex: 1, center; min-width: 250px; max-width: 48%; background: var(--color-background-secondary); padding: 0.5rem; border-radius: var(--border-radius-lg); text-align: center;">
+    <img src="assets/forestplotsodds.png" alt=" Forest Plot de Odds Ratios — Modelo 5 (Firth Penalizado)" 
+         style="max-width: 100%; height: auto; max-height: 280px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary);">
+    <p class="tiny" style="margin-top: 0.3rem; color: var(--color-text-secondary);">
+      Figura 6: Forest Plot de Odds Ratios — Modelo 5 (Firth Penalizado). VD: reprobación clásica (nota < 51; n = 12 eventos, 1.59 %). Eje X en escala logarítmica. Línea punteada en OR=1: riesgo neutro. Etiquetas: OR puntual, significancia e IC 95 %. Fuente: elaboración propia
+    </p>
+  </div>
+</div>
+
+<!-- TARJETA DE PROPORCIONALIDAD (BRANT-WALD) CON LA FIGURA 4 DENTRO -->
+<div class="card card-acc" style="border-left-color:#185FA5; margin-top:.75rem">
+  <div class="h3"><i class="ti ti-chart-infographic"></i> Supuesto de proporcionalidad de los odds (Brant-Wald — H-E8)</div>
+  <div style="display:flex; gap:12px; align-items:center; flex-wrap:wrap; margin-bottom: 1rem;">
+    <p style="font-size:12px; color:var(--color-text-secondary); line-height:1.5; flex:1">
+      El modelo ordenado requiere que los β sean <strong>invariantes entre los dos umbrales</strong> (Def→Reg y Reg→Sob). Test: se estiman dos Logit binarios cumulativos y se comparan los vectores de pendientes mediante Wald. Resultado: χ²(14) = 13.11, p = 0.518 → <span class="sig-n">no se rechaza H₀</span>. La variable genero_mujer presenta violación individual marginal (p=0.037), aceptable con test ómnibus no significativo.
+    </p>
+    <div class="metric-card" style="flex-shrink:0; min-width:110px">
+      <div class="m-val" style="color:#0F6E56">p = 0.518</div>
+      <div class="m-lbl">No rechazar H₀</div>
+    </div>
+  </div>
+  <!-- Figura 4 (dentro de la tarjeta, más pequeña) -->
+  <div style="text-align: center; margin-top: 0.5rem;">
+    <div style="display: inline-block; max-width: 70%; background: var(--color-background-secondary); padding: 0.5rem; border-radius: var(--border-radius-lg);">
+      <img src="assets/testlineas.png" alt="Test de Líneas Paralelas" 
+           style="max-width: 100%; height: auto; max-height: 220px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary);">
+      <p class="tiny" style="margin-top: 0.3rem; color: var(--color-text-secondary);">
+        Figura 4: Test de Líneas Paralelas (Brant-Wald equivalente). Coeficientes β por umbral. El asterisco sobre genero_mujer señala violación marginal (p=0,037); test ómnibus: χ²(14)=13,11, p=0,518 → supuesto sostenido.
+      </p>
+    </div>
+  </div>
+</div>
+`},
+
+// 17 G3 - Validación H-E resultados
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Resultados de la batería de especificación</h2>`,
+body:()=>`<table class="dt">
+<tr><th>Cód.</th><th>H₀</th><th>Estadístico</th><th>p-valor</th><th>Decisión</th></tr>
+${[
+['H-E1','ICC = 0','F(29,727) = 10.97; Deff = 7.85','< 0.001','rechazar','Rechazar H₀. SE clusterizados obligatorios. SE ordinarios sub-estimados ×2.80.'],
+['H-E2','VIF < 5','VIFmax = 3.55 (Edad)','—','no-rechazar','No rechazar H₀. Todos los regresores son estimables conjuntamente.'],
+['H-E3','Calibración Logit','χ²(8) = 12.66','0.124','no-rechazar','No rechazar H₀. Calibración satisfactoria: obs. y esperadas no difieren por decil.'],
+['H-E4','Logit ≡ Probit binario','|ΔAIC| = 0.15','—','no-rechazar','No rechazar H₀. Robustez distribucional confirmada en modelos binarios.'],
+['H-E6','β = 0 (sin poder)','W = 88.63; χ²(14)','< 0.001','rechazar','Rechazar H₀. Poder explicativo global confirmado con SE clusterizados.'],
+['H-E7','Logit Ord ≡ Probit Ord','|ΔAMEmax| = 0.006','—','no-rechazar','No rechazar H₀. Robustez distribucional confirmada en espacio ordinal.'],
+['H-E8','Proporcionalidad odds','W = 13.11; χ²(14)','0.518','no-rechazar','No rechazar H₀. Supuesto sostenido. Violación marginal genero_mujer (p=0.037) aceptable.']
+].map(([c,h,e,p,dec,d],i)=>`<tr class="${i%2===0?'hl-row':''}">
+<td><strong style="color:#185FA5">${c}</strong></td>
+<td style="font-size:11px;color:var(--color-text-secondary)">${h}</td>
+<td style="font-family:var(--font-mono);font-size:11px">${e}</td>
+<td style="font-family:var(--font-mono);font-size:11px;text-align:center">${p}</td>
+<td style="font-size:11px;${dec==='rechazar'?'color:#A32D2D':'color:#3B6D11'};font-weight:500">${dec==='rechazar'?'✗ Rechazar':'✓ No rechazar'}<br><span style="font-size:10px;color:var(--color-text-secondary);font-weight:normal">${d}</span></td>
+</tr>`).join('')}
+</table>
+<div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:.75rem">
+${[['5/7','Hipótesis sostenidas','#185FA5'],['2/7','H₀ rechazadas (esperado)','#A32D2D'],['McF-R² = 0.169','Bondad ajuste M1','#185FA5'],['AIC Δ < 2','Todos los pares equiv.','#3B6D11']].map(([v,l,c])=>mcard(v,l,c)).join('')}
+</div>`},
+
+// 18 G4 - Criterios información
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Criterios de información y ajuste</h2>`,
+body:()=>`<table class="dt" style="margin-bottom:.75rem">
+<tr><th>Modelo</th><th>VD</th><th>Log-Ver.</th><th>McF-R²</th><th>Nag-R²</th><th>AIC</th><th>BIC</th></tr>
+${[
+['1. Logit Binario','bajo70','−357.01','0.169','0.258','744.03','813.47',true],
+['2. Probit Binario','bajo70','−357.09','0.169','0.257','744.17','813.61',true],
+['3. Logit Ordenado','nota_cat3','−710.33','—','—','1452.66','1526.73',false],
+['4. Probit Ordenado','nota_cat3','−710.86','—','—','1453.71','1527.78',false],
+['5. Firth Penalizado','reprobo_clasico','—','—','—','—','—',false]
+].map(([m,vd,ll,mcf,nag,aic,bic,hl],i)=>`<tr class="${hl?'':''}"><td style="font-weight:500;font-size:12px">${m}</td><td style="font-family:var(--font-mono);font-size:11px">${vd}</td><td style="font-family:var(--font-mono);font-size:11px">${ll}</td><td style="font-family:var(--font-mono);font-size:11px">${mcf}</td><td style="font-family:var(--font-mono);font-size:11px">${nag}</td><td style="font-family:var(--font-mono);font-size:11px;font-weight:500">${aic}</td><td style="font-family:var(--font-mono);font-size:11px">${bic}</td></tr>`).join('')}
+</table>
+<div class="grid2">
+<div class="card card-acc" style="border-left-color:#185FA5">
+<div class="h3"><i class="ti ti-arrows-exchange" aria-hidden="true"></i> Comparaciones clave</div>
+${[
+['M1 vs. M2','|ΔAIC| = 0.15 < 2','Logit binario ≡ Probit binario','#3B6D11'],
+['M3 vs. M4','|ΔAIC| = 1.05 < 2','Logit ordenado ≡ Probit ordenado','#3B6D11'],
+['M1 preferido','AIC = 744.03','Marginalmente mejor que M2','#185FA5'],
+['M3 preferido','AIC = 1452.66','Marginalmente mejor que M4','#185FA5']
+].map(([par,stat,dec,c])=>`<div style="border-top:0.5px solid var(--color-border-tertiary);padding:.4rem 0;display:flex;justify-content:space-between;align-items:center;font-size:12px">
+<div><strong>${par}</strong><span class="tiny" style="margin-left:6px">${stat}</span></div>
+<span style="font-size:11px;color:${c}">${dec}</span>
+</div>`).join('')}
+</div>
+<div class="card card-acc" style="border-left-color:#185FA5">
+<div class="h3"><i class="ti ti-info-circle" aria-hidden="true"></i> Interpretación del McFadden R²</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">McF-R² = 0.169 para los modelos binarios. En modelos de elección discreta, valores entre 0.10 y 0.20 son considerados <strong>buen ajuste</strong> (análogos a R²OLS de 0.30–0.40). El Nagelkerke R² = 0.258 es el más cercano al R² lineal.</p>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-top:.4rem">El poder explicativo global es <strong class="sig-n">confirmado</strong> por el test de Wald conjunto (W=88.63, p&lt;0.001) con SE clusterizados.</p>
+</div>
+</div>`},
+
+// 19 G5 - AME tabla completa
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">AME y Odds Ratios — Modelos 1 y 2 (Tabla completa)</h2>`,
+body:()=>`<p style="font-size:11px;color:var(--color-text-secondary);margin-bottom:.5rem">VD: Pr(Nota&lt;70). SE por método delta analítico con VCE clusterizado (G=30). <span class="sig-p">***p&lt;0.01</span> <span style="color:#993C1D">**p&lt;0.05</span> <span class="sig-w">*p&lt;0.10</span> · OR = exp(β̂) del Logit (M1)</p>
+<table class="dt">
+<tr><th>Variable</th><th>M1 AME</th><th>SE</th><th>p</th><th>OR(M1)</th><th>M2 AME</th><th>SE</th><th>p</th></tr>
+${[
+['Asistencia','−0.121','0.037','0.001','***','0.454','−0.122','0.024','0.000','***',true],
+['Motivación','−0.054','0.020','0.007','***','0.706','−0.057','0.013','0.000','***',true],
+['Satisfac. docente','0.000','0.019','0.994','','1.001','−0.001','0.011','0.941','',false],
+['H. redes sociales','+0.074','0.039','0.055','*','1.618','+0.074','0.020','0.000','***',true],
+['H. de sueño','−0.094','0.041','0.021','**','0.542','−0.091','0.023','0.000','***',true],
+['Trabaja','−0.031','0.079','0.692','','0.816','−0.044','0.046','0.340','',false],
+['Beca','−0.155','0.074','0.036','**','0.365','−0.151','0.041','0.000','***',true],
+['Pareja','−0.004','0.056','0.944','','0.975','−0.001','0.031','0.984','',false],
+['Actividad extra','−0.080','0.056','0.154','','0.595','−0.086','0.033','0.009','***',false],
+['Primera carrera','+0.066','0.091','0.472','','1.532','+0.065','0.050','0.195','',false],
+['Género (mujer)','−0.236','0.067','0.000','***','0.215','−0.231','0.038','0.000','***',true],
+['Edad','−0.009','0.030','0.773','','0.945','−0.008','0.017','0.636','',false],
+['Cap. educ. hogar','+0.003','0.003','0.343','','1.021','+0.003','0.002','0.091','*',false],
+['Semestre','−0.017','0.023','0.470','','0.898','−0.016','0.014','0.258','',false]
+].map(([v,a1,s1,p1,st1,or1,a2,s2,p2,st2,hl])=>`<tr style="${hl?'background:var(--color-background-secondary)':''}">
+<td style="font-weight:${hl?'500':'400'}">${v}</td>
+<td style="font-family:var(--font-mono);font-size:11px;${hl?'font-weight:500':''}color:${a1.startsWith('-')?'#185FA5':'#A32D2D'}">${a1}<span class="${st1==='***'?'sig-p':st1==='**'?'sig-n':'sig-w'}">${st1}</span></td>
+<td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${s1}</td>
+<td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-tertiary)">${p1}</td>
+<td style="font-family:var(--font-mono);font-size:11px;font-weight:${hl?'500':'400'};color:${parseFloat(or1)<1?'#3B6D11':'#A32D2D'}">${or1}</td>
+<td style="font-family:var(--font-mono);font-size:11px;color:${a2.startsWith('-')?'#185FA5':'#A32D2D'}">${a2}<span class="${st2==='***'?'sig-p':st2==='**'?'sig-n':'sig-w'}">${st2}</span></td>
+<td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-secondary)">${s2}</td>
+<td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-tertiary)">${p2}</td>
+</tr>`).join('')}
+</table>
+<p class="tiny" style="margin-top:.4rem">|ΔAMEmax| Logit–Probit = 0.013 → robustez distribucional confirmada (H-E4). H. redes sociales: p=0.055 en M1 (α=0.10), p&lt;0.001 en M2 → señal robusta.</p>`},
+
+// 20 G6 - Interpretación de los efectos significativos — M1 y M2
+{sec:'gabriel', head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Interpretación de los efectos significativos — M1 y M2</h2>`,
+ body: () => `
+<div class="grid2">
+  <div>
+    ${[
+      ['Género (mujer)','−23.6 pp***','OR = 0.215','#534AB7','Determinante de mayor magnitud. Las mujeres tienen 23.6 pp menos probabilidad de bajo rendimiento. Autoselección: mujeres que eligen carreras STEM ante barreras de género exhiben mayor motivación y resiliencia.'],
+      ['Beca diferenciada','−15.5 pp**','OR = 0.365','#0F6E56','La beca adicional (excluye la del 40% de matrícula) reduce el riesgo en 15.5 pp. Doble mecanismo: alivio financiero + contrato implícito de rendimiento.'],
+      ['Asistencia','−12.1 pp***','OR = 0.454','#185FA5','Cada nivel adicional reduce el riesgo 12.1 pp. Efecto acumulado máximo: 4 × 12.1 = 48.4 pp. OR = 0.454: los odds de bajo rendimiento se reducen a menos de la mitad por nivel.']
+    ].map(([v,ame,or,c,d])=>`<div class="card card-acc" style="border-left-color:${c};margin-bottom:.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.3rem">
+        <span style="font-weight:500;font-size:13px;color:${c}">${v}</span>
+        <div style="text-align:right"><div style="font-family:var(--font-mono);font-size:12px;font-weight:500;color:${c}">${ame}</div><div class="tiny">${or}</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">${d}</p>
+    </div>`).join('')}
+  </div>
+  <div>
+    ${[
+      ['H. de sueño','−9.4 pp**','OR = 0.542','#185FA5','Cada nivel adicional de sueño reduce el riesgo en 9.4 pp. Relevante en una carrera con alta densidad cuantitativa que demanda concentración sostenida.'],
+      ['Motivación','−5.4 pp***','OR = 0.706','#534AB7','5.4 pp/nivel. Rango de 5 niveles → efecto acumulado potencial de 21.6 pp. Confirma la Teoría de la Autodeterminación.'],
+      ['H. redes sociales','+7.4 pp*','OR = 1.618','#A32D2D','Único factor de riesgo modificable. Cada nivel más de uso diario aumenta el riesgo en 7.4 pp. p=0.055 en Logit (α=0.10), p<0.001 en Probit → robustez distribucional confirma la señal.']
+    ].map(([v,ame,or,c,d])=>`<div class="card card-acc" style="border-left-color:${c};margin-bottom:.5rem">
+      <div style="display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.3rem">
+        <span style="font-weight:500;font-size:13px;color:${c}">${v}</span>
+        <div style="text-align:right"><div style="font-family:var(--font-mono);font-size:12px;font-weight:500;color:${c}">${ame}</div><div class="tiny">${or}</div></div>
+      </div>
+      <p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">${d}</p>
+    </div>`).join('')}
+  </div>
+</div>
+
+<!-- FIGURA 3: PROBABILIDAD PREDICHA POR NIVELES DE VARIABLES ORDINALES (tamaño pequeño) -->
+<div style="margin: 0.5rem 0 1rem 0; text-align: center;">
+  <div style="display: inline-block; max-width: 85%; background: var(--color-background-secondary); padding: 0.5rem; border-radius: var(--border-radius-lg);">
+    <img src="assets/probabilidad.png" alt="Probabilidad predicha P(Nota<70) por niveles de variables ordinales significativas" 
+         style="max-width: 100%; height: auto; max-height: 260px; border-radius: 6px; border: 0.5px solid var(--color-border-tertiary);">
+    <p class="tiny" style="margin-top: 0.3rem; color: var(--color-text-secondary);">
+      Figura 3: Probabilidad predicha P(Nota &lt; 70) por niveles de variables ordinales significativas. Logit Binario (M1); demás variables en su media muestral. Banda sombreada: IC 95% por método delta con VCE clusterizado. Línea roja punteada: proporción media global (25.5%). Fuente: elaboración propia.
+    </p>
+  </div>
+</div>
+
+<!-- Recuadro de variables no significativas -->
+<div class="card" style="background:var(--color-background-secondary); margin-top: 0.5rem;">
+  <p class="tiny" style="line-height:1.6"><strong>Variables no significativas (α=5%):</strong> trabaja, satisfaccion_ord, pareja, primera_carrera, Edad, semestre_num, cap. educ. hogar. La condición laboral merece análisis especial → ver Firth (M5).</p>
+</div>
+`},
+// 21 G7 - M3-M4 ordenado
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Efectos categóricos — Modelos ordenados M3 y M4</h2>`,
+body:()=>`<p style="font-size:13px;color:var(--color-text-secondary);margin-bottom:.75rem">Los modelos ordenados revelan una <strong style="color:var(--color-text-primary)">asimetría cualitativa de primer orden</strong>: los factores protectores no solo reducen el riesgo de Deficiente, sino que <em>simultáneamente</em> elevan la probabilidad de Sobresaliente. El modelo binario es <strong>incapaz de capturar esto</strong>.</p>
+<table class="dt" style="margin-bottom:.75rem">
+<tr><th>Variable</th><th>AME Deficiente (&lt;70)</th><th>AME Regular (70–84)</th><th>AME Sobresaliente (≥85)</th><th>Significado</th></tr>
+${[
+['Beca','−0.198***','−0.041*','+0.239***','Mayor transición estimada: −20 pp riesgo, +24 pp excelencia','#0F6E56'],
+['Asistencia','−0.121***','ns','+0.146**','No solo previene fracaso → impulsa excelencia (crítico para LCD)','#185FA5'],
+['Género (mujer)','−0.178**','−0.037*','+0.216**','Efecto simétrico en ambas colas de la distribución','#534AB7'],
+['Motivación','−0.058***','−0.012**','+0.070***','Predictor de excelencia, no solo de evitación del fracaso','#534AB7'],
+['H. de sueño','ns','ns','+0.091*','Efecto sobre excelencia invisible en modelo binario','#185FA5']
+].map(([v,d,r,s,int,c])=>`<tr>
+<td style="font-weight:500;color:${c}">${v}</td>
+<td style="font-family:var(--font-mono);font-size:11px;color:#A32D2D">${d}</td>
+<td style="font-family:var(--font-mono);font-size:11px;color:var(--color-text-tertiary)">${r}</td>
+<td style="font-family:var(--font-mono);font-size:11px;font-weight:500;color:#3B6D11">${s}</td>
+<td style="font-size:11px;color:var(--color-text-secondary);line-height:1.4">${int}</td>
+</tr>`).join('')}
+</table>
+<div class="card" style="background:#E6F1FB;border-color:#185FA5">
+<div class="h3" style="color:#0C447C"><i class="ti ti-bulb" aria-hidden="true"></i> Hallazgo clave: complementariedad de los modelos</div>
+<p style="font-size:12px;color:#0C447C;line-height:1.6">La beca tiene AME binario de <strong>−15.5 pp</strong> (protege contra bajo rendimiento) Y AME ordenado de <strong>+23.9 pp</strong> en Sobresaliente (impulsa hacia la excelencia). Son dos hallazgos distintos e irreducibles. El modelo binario solo veía la mitad del fenómeno.</p>
+</div>`},
+
+// 22 G8 - M5 Firth
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Resultados — Modelo 5: Regresión de Firth Penalizada</h2>`,
+body:()=>`<div class="grid2">
+<div>
+<div class="card" style="background:#E6F1FB;border-color:#185FA5;margin-bottom:.75rem">
+<div class="h3" style="color:#0C447C"><i class="ti ti-chart-dots" aria-hidden="true"></i> Contexto del modelo</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:.5rem 0">
+${[['n=12 eventos','reprobaciones clásicas'],['1.59%','prevalencia'],['EPV=4.0','eventos/variable'],['‖∇‖=2.96×10⁻⁶','convergencia OK']].map(([v,l])=>`<div class="metric-card"><div class="m-val" style="font-size:13px;color:#185FA5">${v}</div><div class="m-lbl">${l}</div></div>`).join('')}
+</div>
+<p class="tiny">Logit/Probit estándar fallarían por separación perfecta. Solo 3 regresores por restricción EPV ≥ 4.</p>
+</div>
+<div class="card card-acc" style="border-left-color:#0F6E56">
+<div class="h3"><i class="ti ti-check-circle" aria-hidden="true"></i> Asistencia — OR = 0.333***</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6">IC 95%: [0.16, 0.70]. Cada nivel adicional de asistencia reduce los <em>odds</em> de reprobación clásica en <strong style="color:#0F6E56">66.7%</strong>. Efecto protector consistente con los modelos binarios y ordenados.</p>
+</div>
+</div>
+<div>
+<div class="card card-acc" style="border-left-color:#185FA5;margin-bottom:.75rem">
+<div class="h3" style="color:#0C447C"><i class="ti ti-briefcase" aria-hidden="true"></i> Trabaja — OR = 0.167*** (hallazgo central)</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.6;margin-bottom:.5rem">IC 95%: [0.07, 0.43]. Reducción del <strong style="color:#185FA5">83.3%</strong> en los <em>odds</em> de reprobar con nota inferior a 51. Aparente paradoja con la teoría del costo de oportunidad.</p>
+<div style="background:var(--color-background-secondary);padding:.6rem;border-radius:var(--border-radius-md)">
+<div style="font-size:12px;font-weight:500;margin-bottom:.3rem"><i class="ti ti-bulb" aria-hidden="true"></i> Explicación: sesgo de supervivencia y madurez</div>
+<p style="font-size:11px;color:var(--color-text-secondary);line-height:1.5">Los estudiantes que trabajan Y permanecen en LCD no son una muestra aleatoria. Por selección, exhiben mayor autogestión, planificación del tiempo y tolerancia a la presión. Estos rasgos son barreras contra el fracaso extremo más eficaces que la mera disponibilidad de tiempo. Consistente con el perfil de alto rendimiento que distingue a LCD.</p>
+</div>
+</div>
+<div class="card card-acc" style="border-left-color:var(--color-border-secondary)">
+<div class="h3"><i class="ti ti-minus" aria-hidden="true"></i> Motivación — OR = 0.719 (no significativa)</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.5">p = 0.241. La reprobación clásica está asociada a circunstancias excepcionales que la motivación promedio no discrimina de forma aislada.</p>
+</div>
+</div>
+</div>`},
+
+// 23 G9 - Limitaciones + cierre
+{sec:'gabriel',head:()=>`${badge('gabriel')}<h2 style="font-size:18px;font-weight:500;margin-top:.5rem">Limitaciones metodológicas y trabajo futuro</h2>`,
+body:()=>`<div style="display:flex;flex-direction:column;gap:.6rem;margin-bottom:.75rem">
+${[
+['ti-users','G = 30 clústeres','El estudio se sitúa en el límite inferior recomendado para inferencia asintótica clusterizada (Cameron et al., 2008).','Futuras iteraciones: Wild Cluster Bootstrap (Roodman, 2019) o enfoque Chamberlain-Mundlak para heterogeneidad inobservada entre estudiantes.','#BA7517'],
+['ti-arrows-exchange','Endogeneidad potencial','La asistencia y el rendimiento son potencialmente co-determinadas: los estudiantes más motivados asisten más y obtienen mejores notas.','Estrategia de variables instrumentales (ej. distancia al campus, transporte) para identificar el efecto causal puro.','#993C1D'],
+['ti-school','Tipo de colegio no estimable','Solo 1–2 estudiantes únicos por categoría → no estimable en esta muestra.','Requiere futuras cohortes con mayor diversidad de procedencia escolar (≥10 estudiantes/categoría).','#BA7517'],
+['ti-zoom-in','Poder estadístico limitado','Algunas variables con poca variación entre estudiantes (pareja, primera_carrera) pueden carecer de suficiente poder.','La expansión progresiva de LCD permitirá efectos fijos a nivel de materia y comparaciones intercarrera formales.','#534AB7']
+].map(([ico,t,d,sol,c])=>`<div class="card card-acc" style="border-left-color:${c}">
+<div style="display:flex;gap:10px;align-items:flex-start">
+<i class="ti ${ico}" style="font-size:18px;color:${c};flex-shrink:0;margin-top:2px" aria-hidden="true"></i>
+<div style="flex:1">
+<div style="font-weight:500;font-size:13px;color:${c}">${t}</div>
+<p style="font-size:12px;color:var(--color-text-secondary);line-height:1.4;margin-top:2px">${d}</p>
+<div style="font-size:11px;color:${c};margin-top:.3rem;font-style:italic"><i class="ti ti-arrow-right" aria-hidden="true"></i> ${sol}</div>
+</div>
+</div></div>`).join('')}
+</div>
+<div class="card" style="background:#E6F1FB;border-color:#185FA5;text-align:center">
+<p style="font-size:13px;color:#0C447C;line-height:1.7">En una carrera emergente cuyos estudiantes ya son reconocidos informalmente como los más destacados de Univalle, estos resultados proveen una <strong>hoja de ruta cuantitativa</strong> para sostener y ampliar dicho perfil mediante políticas de retención y excelencia académica reproducibles en programas STEM análogos de la región andina.</p>
+</div>`}
+];
+
+const SECTIONS={cover:[0],nataly:[1,2,3,4,5,6],renata:[7,8,9,10,11,12,13,14],gabriel:[15,16,17,18,19,20,21,22,23]};
+let cur=0;
+
+function jumpSec(sec){cur=SECTIONS[sec][0];render();}
+function navigate(d){cur=Math.max(0,Math.min(slides.length-1,cur+d));render();}
+
+function whichSec(idx){for(const [s,arr] of Object.entries(SECTIONS)){if(arr.includes(idx))return s;}return'cover';}
+
+function render(){
+  const s=slides[cur];
+  const pres=whichSec(cur);
+  const th=P[pres]||P.cover;
+  const total=slides.length;
+  const pct=Math.round((cur/(total-1))*100);
+
+  document.getElementById('prog-bar').style.width=pct+'%';
+  document.getElementById('prog-bar').style.background=th.border;
+
+  Object.entries(SECTIONS).forEach(([sec])=>{
+    const t=document.getElementById('tab-'+sec);
+    if(t){t.style.background=sec===pres?P[pres].border:(sec==='cover'&&pres==='cover'?'#444441':'');t.style.color=sec===pres?P[pres].btxt:'';}
+  });
+
+  const head=document.getElementById('slide-head');
+  head.style.background=th.bg;
+  head.style.borderTop='4px solid '+th.border;
+  head.innerHTML=s.head();
+
+  document.getElementById('slide-body').innerHTML=s.body();
+
+  document.getElementById('btn-prev').disabled=cur===0;
+  document.getElementById('btn-next').disabled=cur===total-1;
+
+  const secSlides=SECTIONS[pres];
+  const posInSec=secSlides.indexOf(cur)+1;
+  document.getElementById('ctr').textContent=`Diapositiva ${cur+1} de ${total} · ${pres.charAt(0).toUpperCase()+pres.slice(1)}: ${posInSec}/${secSlides.length}`;
+
+  const dotsEl=document.getElementById('dots');
+  dotsEl.innerHTML='';
+  slides.forEach((_,i)=>{
+    const d=document.createElement('div');
+    d.className='dot'+(i===cur?' active':'');
+    const sec=whichSec(i);
+    d.style.background=i===cur?P[sec].border:P[sec].border+'55';
+    d.onclick=()=>{cur=i;render();};
+    dotsEl.appendChild(d);
+  });
+}
+
+render();
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ')navigate(1);
+  if(e.key==='ArrowLeft')navigate(-1);
+});
+</script>
